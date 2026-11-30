@@ -132,6 +132,8 @@ export default function LuxuryStorefront() {
  const count=cart.reduce((n,l)=>n+l.qty,0), subtotal=cart.reduce((n,l)=>n+(l.product.price||0)*l.qty,0);
  const makePlaceholder=(i:number):Product=>({id:category+"-placeholder-"+i,title:"",category,description:t.placeholder,price:undefined,sizes:["One size","S","M","L","XL"],colors:["Gold","Black","Ivory","Champagne","Silver"]});
  const openProduct=(p:Product)=>{setActive(p);setSize(p.sizes?.[0]||"One size");setColor(p.colors?.[0]||"Gold");setQty(1);setModal("product");};
+ // Product pages link here with ?product=<id>; open that product once the catalog has loaded.
+ useEffect(()=>{if(!products.length)return;const id=new URLSearchParams(location.search).get("product");const p=id&&products.find(x=>x.id===id);if(!p)return;setCategory(p.category?.toLowerCase()||category);openProduct(p);history.replaceState(null,"",location.pathname+location.hash);},[products]);
  const reserve=()=>{if(!active)return;setModal("reserve");};
  const openPayment=()=>{setPaymentMethod(null);setPaymentNotice("");setPaymentDone(false);setModal("payment");};
  const add=()=>{if(!active)return;const key=[active.id,size,color].join("|");setCart(old=>old.some(x=>x.key===key)?old.map(x=>x.key===key?{...x,qty:x.qty+qty}:x):[...old,{key,product:active,size,color,qty}]);openPayment();};

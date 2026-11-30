@@ -1,6 +1,13 @@
 import type { MetadataRoute } from "next";
+import { listProducts, productUrl, siteUrl } from "@/lib/catalog";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
-  return [{ url: `${siteUrl}/`, lastModified: new Date(), changeFrequency: "daily", priority: 1 }];
+export const dynamic = "force-dynamic";
+
+// The home page plus one entry per active product, so Google finds every product page.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await listProducts().catch(() => []);
+  return [
+    { url: `${siteUrl}/`, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
+    ...products.map(p => ({ url: productUrl(p.id), lastModified: new Date(p.updatedAt), changeFrequency: "weekly" as const, priority: 0.7 }))
+  ];
 }
